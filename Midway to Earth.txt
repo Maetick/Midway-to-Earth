@@ -97,6 +97,13 @@ function cancelEvents()
     print("") 
     os.sleep(0.2)
 
+-- NEW: Transmit the IDC
+ slowPrint("Transmitting IDC...", 0.005)
+ sg.sendIrisCode("12345") -- Replace 1234 with your actual AGS code
+ os.sleep(0.5)
+ slowPrint("Code Transmitted.", 0.005)
+ print("")
+
     -- Step 4: Final Verification
     slowPrint("Macro Arrived Successfully", 0.005)
     slowPrint("Gate Location Nominal", 0.005)
