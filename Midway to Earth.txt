@@ -1,0 +1,156 @@
+-- INTERNAL ADDRESS (Mechanical logic - DO NOT TOUCH)
+local address = {"Auriga", "Cetus", "Centaurus", "Cancer", "Scutum", "Eridanus", "Point of Origin"}
+
+-- Dependencies
+local c = require("component")
+local comp = require("computer")
+local event = require("event")
+local os = require("os")
+local term = require("term")
+local sg = c.stargate
+
+-- Function for Ultra-High-Speed Steady Scrolling (0.005)
+local function slowPrint(text, speed)
+    speed = speed or 0.005
+    for i = 1, #text do
+        io.write(text:sub(i, i))
+        if i % 2 == 0 then
+            io.flush()
+            os.sleep(speed)
+        end
+    end
+    io.write("\n")
+    io.flush()
+end
+
+-- 1. Initial Setup
+term.clear()
+os.sleep(0.5)
+
+-- 3. HEADERS
+slowPrint("McKay-Carter Intergalactic Gate Bridge", 0.005)
+os.sleep(0.1)
+slowPrint("Milky Way Bridge Protocol: ARMED", 0.005)
+os.sleep(0.1)
+slowPrint("Waiting For Operator Authorization...", 0.005)
+
+local loop = true
+
+-- THE AUTHORIZATION SEQUENCE
+function startDialing()
+    print("") 
+    slowPrint("Verifying Operator Credentials...", 0.005)
+    os.sleep(2.0)
+    
+    slowPrint("Credentials Confirmed", 0.005)
+    slowPrint("First Lieutenant Marcus Hale", 0.005)
+    print("") -- Line break after Lt Hale
+    
+    os.sleep(0.8)
+    slowPrint("Initiating Milky Way Gate Bridge Dialing Sequence", 0.005)
+    print("") -- Line break after Dialing Sequence header
+    
+    dialNext(0)
+end
+
+-- DIAL LOGIC
+function dialNext(dialed)
+    local glyph = address[dialed + 1]
+    
+    sg.engageSymbol(glyph)
+
+    if glyph == "Point of Origin" then
+        slowPrint("Aligning Point of Origin: MIDWAY", 0.005)
+    else
+        slowPrint("Aligning Symbol: " .. glyph:upper(), 0.005)
+    end
+end
+
+-- THE SUCCESS SEQUENCE
+function cancelEvents()
+    -- The Kawoosh pause
+    os.sleep(4.5)
+    
+    print("") 
+    slowPrint("Wormhole Stabilized", 0.005)
+    os.sleep(1.0)
+    
+    -- Step 1: Handshake
+    slowPrint("Establishing Handshake With Midway Gate...", 0.005)
+    os.sleep(0.8)
+    slowPrint("Success!", 0.005)
+    print("")
+
+    -- Step 2: The Macro
+    slowPrint("Initializing McKay-Carter Intergalactic Macro...", 0.005)
+    os.sleep(1.0) 
+    slowPrint("Success!", 0.005)
+    print("")
+    os.sleep(0.4)
+
+    -- Step 3: Forwarding
+    slowPrint("Forwarding Macro to MW Gate 01...", 0.005)
+    os.sleep(0.3)
+    slowPrint("Establishing Handshake", 0.005)
+    os.sleep(0.6)
+    slowPrint("Success!", 0.005)
+    print("") 
+    os.sleep(0.2)
+
+    -- Step 4: Final Verification
+    slowPrint("Macro Arrived Successfully", 0.005)
+    slowPrint("Gate Location Nominal", 0.005)
+    os.sleep(0.5)
+    slowPrint("Bridge Link: STABLE", 0.005)
+    slowPrint("Intergalactic Transit is Approved", 0.005)
+    
+    print("")
+    slowPrint("Ready To Disembark Traveler", 0.005)
+    os.sleep(1.5)
+    slowPrint("Godspeed", 0.005)
+
+    -- Cleanup
+    event.cancel(eventEngaged)
+    event.cancel(openEvent)
+    event.cancel(failEvent)
+    event.cancel(buttonEvent)
+
+    loop = false
+end
+
+-- THE BUTTON TRIGGER
+buttonEvent = event.listen("redstone_changed", function(_, _, _, newValue)
+    if newValue > 0 then
+        startDialing()
+    end
+end)
+
+-- THE STARGATE HANDSHAKE LOGIC
+eventEngaged = event.listen("stargate_spin_chevron_engaged", function(evname, address_node, caller, num, lock, glyph)    
+    os.sleep(0.4)
+    if lock then        
+        slowPrint("Chevron 7 is LOCKED!", 0.005)
+        sg.engageGate()
+    else
+        slowPrint("Chevron " .. num .. " Engaged", 0.005)
+        dialNext(num)
+    end
+end)
+
+openEvent = event.listen("stargate_open", function()
+    cancelEvents()
+end)
+
+failEvent = event.listen("stargate_failed", function()
+    print("\n[ERROR] Macro timed out Gate " .. (#address) .. " failed to respond")
+    cancelEvents()
+end)
+
+-- Main Background Loop
+while loop do 
+    os.sleep(0.1) 
+end
+
+-- 4. Silent Shutdown (10 second delay)
+os.sleep(10)
+comp.shutdown()
